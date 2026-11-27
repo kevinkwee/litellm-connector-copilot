@@ -4,6 +4,13 @@ This repository is my personal fork of [gethnet/litellm-connector-copilot](https
 
 All credit for the original extension belongs to the upstream authors. Licensed under Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 
+## Supported VS Code versions
+
+The [`check-vscode-update`](.github/skills/check-vscode-update/SKILL.md) skill decides whether a VS Code release breaks the connector.
+
+- **Verified range**: v1.147 (oldest still supported) to v1.148 (newest verified), checked on 27 November 2026.
+- **Install floor**: `engines.vscode` is `^1.125.0`, so VS Code 1.125 and newer can install the extension, but only the verified range has been checked.
+
 ## Custom changes added in this fork
 
 Forked from upstream `v2.1.9`. Everything below is on top of that baseline.

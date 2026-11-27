@@ -5,7 +5,7 @@ description: Decide whether a VS Code release breaks the connector. Use when a V
 
 # Check a VS Code update
 
-Read-only unless the user asks for a fix. Download into a folder under `$env:TEMP`, delete that folder afterwards, and, unless you are fixing the connector, confirm `git status` is unchanged when done.
+Read-only except for the verified range in `README.md` (step 7), unless the user asks for a fix. Download into a folder under `$env:TEMP`, delete that folder afterwards, and, unless you are fixing the connector, confirm `git status` lists nothing the check added apart from the range update in `README.md`.
 
 ## 1. Establish the versions
 
@@ -78,6 +78,14 @@ During the check, do not run `npm run compile`, because its `precompile` step de
 
 Report one table with a row per check, then the verdict, then what the connector does on any path the release changed. Close with the next action:
 
-- no break: nothing to do, and upgrade whenever convenient while the update is pending.
-- typings differ, but no member the connector uses is missing or retyped at head: `npm run download-api` only brings `src/` up to `main`. Recommend it to the user and do not run it, because `AGENTS.md` permits only the npm scripts it lists.
-- contract changed in the host contract check, or in a member the connector uses at head: fix the connector, then `npm run lint`, `npm run format` and `npm run test:coverage`.
+- no break: record the range in `README.md`, then upgrade whenever convenient while the update is pending.
+- typings differ, but no member the connector uses is missing or retyped at head: `npm run download-api` only brings `src/` up to `main`. Recommend it to the user and do not run it, because `AGENTS.md` permits only the npm scripts it lists. Then record the range in `README.md`.
+- contract changed in the host contract check, or in a member the connector uses at head: fix the connector, then `npm run lint`, `npm run format` and `npm run test:coverage`, and record the range in the same change.
+
+When the check passes, meaning the no-break or typings-differ outcome above, record the result in `README.md` under `## Supported VS Code versions`:
+
+- Set the upper bound to head's minor, set the value marked `(oldest still supported)` to base's minor (step 2), and set the check date. Raise the upper bound only when head's minor is newer than the recorded upper bound.
+- When base is newer than the recorded upper bound, the releases between them were never compared, so run the check again with base set to the recorded upper bound before recording the range.
+- A patch release of a minor the range already covers updates the date and leaves both bounds as they are.
+
+When the check needed a connector fix, record the range in the same change as the fix, and when that fix relies on anything base lacks, set the value marked `(oldest still supported)` to head's minor too. Skip the edit when the user asked for a report only.

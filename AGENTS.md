@@ -12,7 +12,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 - Node.js and npm. No Node version is pinned in the manifest.
 - Run `npm ci`, not `npm install`: `npm ci` installs the committed `package-lock.json` exactly and never rewrites it, so the versions that produce the shipped `.vsix` stay pinned. Both run `npm run download-api` afterwards, which refreshes `src/vscode.d.ts` and the `src/vscode.proposed.*.d.ts` files from `@vscode/dts`. That download needs network access to `microsoft/vscode`. A proposal that only switches on a `package.json` capability has no typings, so the script lists it in `CAPABILITY_ONLY_PROPOSALS` and skips it. Any other proposal without typings on VS Code `main` fails the install, because the manifest then names a proposal that VS Code does not have.
-- VS Code 1.125 or newer (`engines.vscode` is `^1.125.0`).
+- VS Code 1.125 or newer (`engines.vscode` is `^1.125.0`). `README.md` records the releases verified against the connector under the `Supported VS Code versions` heading.
 - A LiteLLM proxy (or compatible OpenAI-like gateway) exposing `/chat/completions`, `/completions`, or `/responses` endpoints, with a base URL and API key.
 - GitHub Copilot Chat, which hosts the chat models this extension provides.
 
