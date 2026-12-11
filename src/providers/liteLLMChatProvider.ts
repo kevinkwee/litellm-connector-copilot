@@ -614,8 +614,11 @@ export class LiteLLMChatProvider extends LiteLLMProviderBase implements Language
             if (requestCancellation.cancelledByConnector) {
                 // The connector ended this turn, not the host: VS Code is still
                 // waiting on the promise, so returning with a notice closes the turn
-                // and keeps whatever streamed. Throwing here would make the Agents
-                // window handler answer with a 502 and discard that output.
+                // and keeps whatever streamed. Throwing would not end it cleanly:
+                // before any visible output the agent host answers with a 502 that the
+                // Copilot SDK runtime retries, resending the request the user just
+                // cancelled, and after visible output a generic incomplete-answer
+                // note from the agent host replaces this one.
                 reportConnectorCancellation({
                     requestId,
                     modelId: model.id,

@@ -196,10 +196,12 @@ export function describeTurnFailure(error: unknown, modelId: string): string {
 /**
  * Reports a failed turn and closes it with a connector notice instead of throwing.
  *
- * The Agents window handler answers a thrown error with a 502 and discards the parts
- * already reported, which would lose everything the model said this turn. Reporting
- * the notice as an assistant text part keeps the partial answer in the conversation,
- * and the turn reaches the SDK as an ordinary reply.
+ * In Agents window sessions a thrown error becomes a 502 before any visible
+ * output, which the Copilot SDK runtime retries with the whole request, and after
+ * visible output the agent host's generic incomplete-answer note replaces the
+ * connector's explanation. Reporting the notice as an assistant text part keeps
+ * that explanation in the reply, and the turn reaches the SDK as an ordinary
+ * reply the runtime does not retry.
  */
 export function reportTurnFailure(report: FailedTurnReport): void {
     // Log identifiers only: the message stays in the user-facing notice and the

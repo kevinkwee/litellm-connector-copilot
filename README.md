@@ -8,7 +8,7 @@ All credit for the original extension belongs to the upstream authors. Licensed 
 
 The [`check-vscode-update`](.github/skills/check-vscode-update/SKILL.md) skill decides whether a VS Code release breaks the connector.
 
-- **Verified range**: v1.147 (oldest still supported) to v1.148 (newest verified), checked on 27 November 2026.
+- **Verified range**: v1.149 (oldest still supported) to v1.150 (newest verified), checked on 10 December 2026.
 - **Install floor**: `engines.vscode` is `^1.125.0`, so VS Code 1.125 and newer can install the extension, but only the verified range has been checked.
 
 ## Custom changes added in this fork
@@ -85,7 +85,7 @@ Forked from upstream `v2.1.9`. Everything below is on top of that baseline.
 ### Request handling fixes
 - Reasoning-only assistant messages are supported (empty-string content) instead of being rejected.
 - `normalizeToolCallId` only treats a leading `fc_` as a provider prefix and varies the padding filler, preventing dropped or duplicated tool call ids on repeated runs.
-- Request errors are surfaced as response text instead of thrown exceptions, so the failed turn keeps the partial answer it already streamed: a thrown error makes the Agents window answer the turn with a 502 and drop that output. Each occurrence writes a `request.error_surfaced_as_text` entry with the request id, model, caller, error name and status, so a failure from a background caller (for example a summarization request) still leaves a trace. The caller is VS Code's `requestInitiator` (`core` from the Agents window harness), or `unknown` when the host sends none. Upstream error text is never logged.
+- Request errors are surfaced as response text instead of thrown exceptions, so the reply explains the failure. A thrown error before any visible output makes the request come back as a 502, which the Copilot SDK runtime retries with the whole request. A thrown error after visible output ends the reply with a generic incomplete-answer note instead of the connector's explanation. Each occurrence writes a `request.error_surfaced_as_text` entry with the request id, model, caller, error name and status, so a failure from a background caller (for example a summarization request) still leaves a trace. The caller is VS Code's `requestInitiator` (`core` from the Agents window harness), or `unknown` when the host sends none. Upstream error text is never logged.
 - A stream cancelled after its last event is reported as cancelled, not as a success, and its transcript is marked `canceled`.
 - The streaming cancellation listener is disposed when the stream ends, and a cancelled request is reported as `cancelled` rather than as a failure.
 - `litellm-connector.inactivityTimeout` bounds the silence between bytes of a response body, and is clamped to 1 to 3600 seconds. A value of 0 or less would otherwise abort every response as soon as it starts. Keep-alive comment frames count as activity, so a proxy holding a connection open without sending an event does not trip the bound.
@@ -127,7 +127,7 @@ Forked from upstream `v2.1.9`. Everything below is on top of that baseline.
 - The manifest declares `capabilities.agentsWindow.supported: true` plus the `agentsWindowActivation` API proposal, so the extension runs in the Agents window even when no editor window is open there.
 - Requires `chat.agentHost.byokModels.enabled` to be on (default). If it is off, re-enable it, because the Agents window loads BYOK models only through that bridge. Separately, models surface only when `extensions.experimental.enableAgentsWindowCapability` is on (default). If that setting is off, or your VS Code build predates it, add the explicit override: `"extensions.supportAgentsWindow": { "GethNet.litellm-connector-copilot": true }`.
 - Session grouping uses the Copilot SDK session id that VS Code 1.143+ forwards to BYOK providers. Older builds fall back to the message fingerprint described above.
-- Streaming limitation: in Agents window (Agent Host) sessions, responses arrive as one block after generation instead of incrementally. This is a VS Code buffering limitation, not a connector bug. The connector streams normally in editor-window chat. Tracked upstream in microsoft/vscode#339493. Related caveats: BYOK models may be rejected for subagents (microsoft/vscode#333802) and BYOK over SSH hosts is unsupported (microsoft/vscode#325738).
+- Streaming limitation: in Agents window (Agent Host) sessions, responses render as one block after the turn completes instead of incrementally. This is a VS Code limitation in that path, not a connector bug. The connector streams normally in editor-window chat. Tracked upstream in microsoft/vscode#339493. Related caveats: BYOK models may be rejected for subagents (microsoft/vscode#333802) and BYOK over SSH hosts is unsupported (microsoft/vscode#325738).
 
 ## Building locally
 
